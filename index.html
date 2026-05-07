@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JENEP'S GARDEN 🌸</title>
+    <style>
+        :root {
+            --tanah: #795548; --rumput: #AED581; --langit: #E3F2FD;
+            --pink: #F48FB1; --coklat: #5D4037; --daun: #66BB6A;
+        }
+
+        body {
+            margin: 0; background: var(--langit); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden;
+        }
+
+        #garden-frame {
+            width: 360px; height: 600px; background: linear-gradient(to bottom, #81D4FA, #E1F5FE);
+            border: 12px solid var(--coklat); border-radius: 30px; position: relative;
+            display: flex; flex-direction: column; align-items: center; box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        /* UI Elements */
+        .status-bar { position: absolute; top: 20px; width: 80%; background: rgba(255,255,255,0.7); padding: 10px; border-radius: 20px; text-align: center; font-weight: bold; color: var(--coklat); z-index: 10; }
+        
+        /* The Soil */
+        #soil { position: absolute; bottom: 0; width: 100%; height: 150px; background: var(--tanah); border-radius: 0 0 18px 18px; }
+        #grass { position: absolute; bottom: 130px; width: 100%; height: 40px; background: var(--rumput); }
+
+        /* Flower Growth */
+        #plant-container { position: absolute; bottom: 140px; display: flex; align-items: flex-end; justify-content: center; width: 100%; }
+        .stem { width: 10px; height: 0px; background: var(--daun); position: relative; transition: height 1s ease; }
+        .flower-head { position: absolute; top: -40px; left: -20px; font-size: 3rem; display: none; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1)); }
+
+        /* Tools */
+        .controls { position: absolute; bottom: 40px; display: flex; gap: 20px; z-index: 20; }
+        .tool-btn { width: 70px; height: 70px; background: white; border-radius: 50%; border: 4px solid var(--pink); font-size: 2rem; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .tool-btn:active { transform: scale(0.9); }
+
+        /* Popup */
+        .wish-cloud { position: absolute; padding: 15px; background: white; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); font-size: 0.9rem; text-align: center; display: none; animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 30; width: 200px; }
+        @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* Water Animation */
+        #water-drop { position: absolute; font-size: 2rem; display: none; z-index: 15; }
+    </style>
+</head>
+<body>
+
+<div id="garden-frame">
+    <div class="status-bar" id="hint">🌱 Klik Biji untuk Menanam</div>
+
+    <div id="grass"></div>
+    <div id="soil"></div>
+
+    <div id="plant-container">
+        <div id="the-stem" class="stem">
+            <div id="the-flower" class="flower-head">🌸</div>
+        </div>
+    </div>
+
+    <div id="water-drop">💧</div>
+
+    <div class="wish-cloud" id="wish-box">
+        <b>WISH UNLOCKED:</b><br>
+        <span id="wish-text">Check t.me/JLUTSH</span>
+    </div>
+
+    <div class="controls">
+        <button class="tool-btn" id="btn-seed" onclick="plantSeed()">🌱</button>
+        <button class="tool-btn" id="btn-water" onclick="waterPlant()" style="display: none;">🚿</button>
+        <button class="tool-btn" id="btn-harvest" onclick="harvest()" style="display: none;">✨</button>
+    </div>
+</div>
+
+<script>
+    let stage = 0; // 0: Start, 1: Seeded, 2: Growing, 3: Full, 4: Harvested
+    let waterLevel = 0;
+    const wishes = [
+        "Check t.me/JLUTSH"
+    ];
+
+    function plantSeed() {
+        if(stage !== 0) return;
+        stage = 1;
+        document.getElementById('hint').innerText = "🚿 Siram pelan-pelan!";
+        document.getElementById('btn-seed').style.display = 'none';
+        document.getElementById('btn-water').style.display = 'flex';
+        document.getElementById('the-stem').style.height = '20px';
+    }
+
+    function waterPlant() {
+        if(stage < 1 || stage >= 3) return;
+        
+        // Animasi Tetes Air
+        const water = document.getElementById('water-drop');
+        water.style.display = 'block';
+        water.style.left = '160px';
+        water.style.top = '100px';
+        water.animate([
+            { top: '100px', opacity: 1 },
+            { top: '400px', opacity: 0 }
+        ], { duration: 800, easing: 'ease-in' });
+
+        waterLevel += 20;
+        let stemHeight = waterLevel * 2;
+        document.getElementById('the-stem').style.height = stemHeight + 'px';
+
+        if(waterLevel >= 100) {
+            stage = 3;
+            document.getElementById('the-flower').style.display = 'block';
+            document.getElementById('hint').innerText = "✨ BUNGA MEKAR! Klik untuk panen harapan.";
+            document.getElementById('btn-water').style.display = 'none';
+            document.getElementById('btn-harvest').style.display = 'flex';
+        }
+    }
+
+    let wishCount = 0;
+    function harvest() {
+        const wishBox = document.getElementById('wish-box');
+        const wishText = document.getElementById('wish-text');
+        
+        wishText.innerText = wishes[wishCount];
+        wishBox.style.display = 'block';
+        wishBox.style.top = '150px';
+        wishBox.style.left = '70px';
+
+        setTimeout(() => {
+            wishBox.style.display = 'none';
+            wishCount++;
+            
+            if(wishCount < wishes.length) {
+                // Reset untuk bunga selanjutnya
+                waterLevel = 0;
+                document.getElementById('the-stem').style.height = '20px';
+                document.getElementById('the-flower').style.display = 'none';
+                document.getElementById('btn-harvest').style.display = 'none';
+                document.getElementById('btn-water').style.display = 'flex';
+                document.getElementById('hint').innerText = "🌱 Tanam bunga baru!";
+            } else {
+                showFinal();
+            }
+        }, 3000);
+    }
+
+    function showFinal() {
+        document.getElementById('hint').innerText = "🎁 SEMUA HARAPAN TERKUMPUL!";
+        document.getElementById('btn-harvest').style.display = 'none';
+        
+        const finalPhoto = document.createElement('div');
+        finalPhoto.innerHTML = `
+            <div style="background:white; padding:10px; transform:rotate(-2deg); margin-top:50px; box-shadow:0 10px 20px rgba(0,0,0,0.2);">
+                <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=80&w=300" style="width:200px; height:200px; object-fit:cover;">
+                <p style="text-align:center; color:var(--coklat); font-style:italic;">Jenep's Eternal Garden</p>
+            </div>
+            <button class="btn" style="background:var(--pink); color:white; border:none; padding:10px 20px; border-radius:20px; margin-top:20px; cursor:pointer;" onclick="location.reload()">Main Lagi</button>
+        `;
+        document.getElementById('garden-frame').prepend(finalPhoto);
+    }
+</script>
+
+</body>
+</html>
